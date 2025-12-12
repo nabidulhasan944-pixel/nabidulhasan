@@ -1,0 +1,85 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Text To Word</title></head><body><p>// auth.js - Authentication <br><br>// Check auth state <br>document.addEventListener('DOMContentLoaded', function() { <br>checkAuthState(); <br>}); <br><br>function checkAuthState() { <br>auth.onAuthStateChanged(user =&gt; { <br>if (user) { <br>// User logged in <br>console.log("User:", user.email); <br>showDashboard(); <br>} else { <br>// No user <br>showLoginPage(); <br>} <br>}); <br>} <br><br>function showLoginPage() { <br>const mainContent = document.getElementById('main-content'); <br>mainContent.innerHTML = ` </p>
+<div class="container mt-5"><br>
+<div class="row justify-content-center"><br>
+<div class="col-md-4"><br>
+<div class="card"><br>
+<div class="card-header bg-primary text-white text-center"><br>
+<h4>IGBT Controller Login</h4>
+</div>
+<br>
+<div class="card-body"><br>
+<div class="mb-3"><br><label>Email</label> <br><input id="login-email" class="form-control" type="email"> placeholder="admin@example.com"&gt; </div>
+<br>
+<div class="mb-3"><br><label>Password</label> <br><input id="login-password" class="form-control" type="password"> placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"&gt; </div>
+<br><button class="btn btn-primary w-100"> <br>Login <br></button> <br><hr><br><button class="btn btn-success w-100"> <br>Create Admin Account <br></button> <br>
+<div class="mt-3 text-center"><br><small class="text-muted">Demo: admin@test.com / 123456</small> </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><br>`; <br>} <br><br>function showDashboard() { <br>const mainContent = document.getElementById('main-content'); <br>mainContent.innerHTML = ` </p>
+<div class="container mt-3"><br>
+<h2> Dashboard</h2>
+<br><br><!-- Status Cards --> <br>
+<div class="row mt-4"><br>
+<div class="col-md-3"><br>
+<div class="card text-center"><br>
+<div class="card-header bg-success"><br>Voltage </div>
+<br>
+<div class="card-body"><br>
+<h1 id="voltage" class="display-4">230</h1>
+<br>
+<p>Volts</p>
+</div>
+</div>
+</div>
+<br><br>
+<div class="col-md-3"><br>
+<div class="card text-center"><br>
+<div class="card-header bg-warning"><br>Current </div>
+<br>
+<div class="card-body"><br>
+<h1 id="current" class="display-4">5.2</h1>
+<br>
+<p>Amps</p>
+</div>
+</div>
+</div>
+<br><br>
+<div class="col-md-3"><br>
+<div class="card text-center"><br>
+<div class="card-header bg-danger"><br>Power </div>
+<br>
+<div class="card-body"><br>
+<h1 id="power" class="display-4">1196</h1>
+<br>
+<p>Watts</p>
+</div>
+</div>
+</div>
+<br><br>
+<div class="col-md-3"><br>
+<div class="card text-center"><br>
+<div class="card-header bg-info"><br>Status </div>
+<br>
+<div class="card-body"><br>
+<h3><span id="status" class="badge bg-danger">OFF</span></h3>
+<br>
+<p>IGBT Status</p>
+</div>
+</div>
+</div>
+</div>
+<br><br><!-- Control Buttons --> <br>
+<div class="row mt-4"><br>
+<div class="col-md-6 offset-md-3 text-center"><br>
+<div class="btn-group btn-group-lg" role="group"><br><button class="btn btn-success"> <br> TURN ON <br></button> <br><button class="btn btn-danger"> <br> TURN OFF <br></button> <br><button class="btn btn-warning"> <br> RESET <br></button> </div>
+</div>
+</div>
+<br><br><!-- Logout --> <br>
+<div class="row mt-5"><br>
+<div class="col text-center"><br><button class="btn btn-secondary"> <br> Logout <br></button> </div>
+</div>
+</div>
+<p><br>`; <br><br>// Start updating time <br>updateTime(); <br>setInterval(updateTime, 1000); <br>} <br><br>function updateTime() { <br>const now = new Date(); <br>const timeStr = now.getHours().toString().padStart(2, '0') + ':' + <br>now.getMinutes().toString().padStart(2, '0') + ':' + <br>now.getSeconds().toString().padStart(2, '0'); <br>document.getElementById('current-time').textContent = timeStr; <br>} <br><br>function login() { <br>const email = document.getElementById('login-email').value || 'admin@test.com'; <br>const password = document.getElementById('login-password').value || '123456'; <br><br>auth.signInWithEmailAndPassword(email, password) <br>.then(user =&gt; { <br>alert('Login successful!'); <br>}) <br>.catch(error =&gt; { <br>alert('Login failed: ' + error.message); <br>}); <br>} <br><br>function createAdmin() { <br>const email = prompt('Enter admin email:'); <br>if (!email) return; <br><br>const password = prompt('Enter password (min 6 characters):'); <br>if (!password || password.length &lt; 6) { <br>alert('Password must be 6+ characters'); <br>return; <br>} <br><br>auth.createUserWithEmailAndPassword(email, password) <br>.then(user =&gt; { <br>// Add to database <br>database.ref('users/' + user.user.uid).set({ <br>email: email, <br>role: 'admin', <br>created: Date.now() <br>}); <br>alert('Admin account created! Login with: ' + email); <br>}) <br>.catch(error =&gt; { <br>alert('Error: ' + error.message); <br>}); <br>} <br><br>function logout() { <br>auth.signOut() <br>.then(() =&gt; { <br>alert('Logged out'); <br>}); <br>} <br><br>function controlIGBT(action) { <br>alert('Command sent: ' + action); <br>// Update status <br>document.getElementById('status').textContent = action === 'ON' ? 'ON' : 'OFF'; <br>document.getElementById('status').className = action === 'ON' ? 'badge bg-success' : 'badge bg-danger'; <br>} <br><br>// Make functions available globally <br>window.login = login; <br>window.createAdmin = createAdmin; <br>window.logout = logout; <br>window.controlIGBT = controlIGBT;</p></body></html>
